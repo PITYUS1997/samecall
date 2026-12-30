@@ -1,0 +1,54 @@
+name: Release
+
+# Needs a trusted publisher on PyPI for this repository, the workflow
+# release.yml and the environment "pypi". No token is stored anywhere.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install build twine ".[test]"
+      - name: Compare the tag with the version of the package
+        run: |
+          version=$(python -c "import samecall; print(samecall.__version__)")
+          metadata=$(python -c "from importlib.metadata import version; print(version('samecall'))")
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$version" = "$metadata"
+      - run: python -m pytest
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/samecall
+    permissions:
+      id-token: write  # for trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
