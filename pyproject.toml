@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "samecall"
+version = "0.1.0"
+description = "Replays the calls your tests already make with the same numbers in another form, and reports when the answer changes."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "PITYUS1997" }]
+dependencies = ["numpy>=1.26", "pytest>=8"]
+keywords = ["testing", "numpy", "pandas", "pytest", "scientific"]
+classifiers = ["Framework :: Pytest", "Topic :: Scientific/Engineering", "Topic :: Software Development :: Testing"]
+
+[project.optional-dependencies]
+pandas = ["pandas>=2"]
+test = ["hypothesis", "pandas>=2", "pint", "polars", "pytest-xdist>=3.5", "scipy", "xarray"]
+
+[project.urls]
+Repository = "https://github.com/PITYUS1997/samecall"
+Issues = "https://github.com/PITYUS1997/samecall/issues"
+Changelog = "https://github.com/PITYUS1997/samecall/blob/main/CHANGELOG.md"
+
+[project.entry-points.pytest11]
+samecall = "samecall.plugin"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/DESIGN.md", "/CHANGELOG.md", "/LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/samecall"]
+
+[tool.ruff]
+line-length = 90
+
+[tool.ruff.lint.per-file-ignores]
+# Any exception from the checked library must be survived.
+"src/samecall/*" = ["BLE001", "S112"]
+"tests/test_guard.py" = ["SIM115", "PLW1510"]
