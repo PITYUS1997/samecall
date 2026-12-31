@@ -36,10 +36,25 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          for f in tests/test_*.py; do
-            echo "--- $f ---"
-            python -m pytest "$f" || exit 1
-          done
+          python -c '
+          import subprocess as sp, sys, pathlib
+          BS = 25
+          for f in sorted(pathlib.Path("tests").glob("test_*.py")):
+              print(f"--- {f} ---", flush=True)
+              r = sp.run([sys.executable, "-m", "pytest", str(f),
+                          "--collect-only", "-q"],
+                         capture_output=True, text=True)
+              nodes = [l.strip() for l in r.stdout.splitlines() if "::" in l]
+              if not nodes:
+                  nodes = [str(f)]
+              for i in range(0, len(nodes), BS):
+                  batch = nodes[i:i+BS]
+                  if len(nodes) > BS:
+                      print(f"  batch {i//BS+1}/{-(-len(nodes)//BS)}", flush=True)
+                  rc = sp.run([sys.executable, "-m", "pytest", "-q"] + batch).returncode
+                  if rc:
+                      sys.exit(rc)
+          '
 
   oldest-numpy:
     name: Oldest supported NumPy
