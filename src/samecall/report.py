@@ -490,6 +490,8 @@ def _same_array(a, b):
         if not np.array_equal(missing, np.isnan(b)):
             return False
         a, b = np.where(missing, 0, a), np.where(missing, 0, b)
+    if a.dtype.kind == "f" and a.dtype.itemsize > 8:
+        return np.array_equal(a, b) and np.array_equal(np.signbit(a), np.signbit(b))
     return a.tobytes() == b.tobytes()  # tells -0.0 from 0.0
 
 
