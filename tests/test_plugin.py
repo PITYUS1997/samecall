@@ -405,7 +405,8 @@ def pool(name, xs):
 """
 
 
-@pytest.mark.parametrize("extra", [(), ("-n2",), ("--samecall-compiled",)])
+@pytest.mark.parametrize("extra", [(), ("-n2",), ("--samecall-compiled",)],
+                         ids=["plain", "xdist", "compiled"])
 def test_tests_do_not_notice_the_recording(pytester, extra):
     pytester.makepyfile(mylib=PICKY_LIBRARY, test_mylib=PICKY)
     result = pytester.runpytest_subprocess(ON, "--samecall-report-only", *extra)
